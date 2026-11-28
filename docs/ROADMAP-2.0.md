@@ -1,14 +1,14 @@
 # Vozual 2.0 — plano de evolução
 
-Esta branch adiciona a primeira camada de inteligência contextual e uma
-primeira integração opcional de diarização. As etapas seguintes devem ser
+Esta branch adiciona inteligência contextual, diarização opcional e a primeira
+integração opcional de alinhamento forçado de palavras. As etapas seguintes devem ser
 entregues separadamente e com testes de qualidade e acessibilidade.
 
 | Etapa | Entrega | Critério de aceite |
 |---|---|---|
 | 1 | Fusão acústica + linguística | Evidências auditáveis; acústica prioritária; testes offline |
 | 2 | Diarização opcional (implementação inicial) | IDs estáveis por sessão; atribuição por sobreposição temporal; fallback sem modelo |
-| 3 | Alinhamento de palavras | Erro temporal medido em corpus anotado; SRT não tratado como alinhado |
+| 3 | Alinhamento de palavras (WhisperX opcional) | Timestamps por palavra e evidência no .vzl; erro ainda precisa ser medido em corpus anotado |
 | 4 | Classificação de eventos | Precisão/recall por classe; limiar configurável; sem rótulos inventados |
 | 5 | Contexto visual | Amostragem de frames; sincronização; proveniência e controles |
 | 6 | Player/presets acessíveis | Preferências persistentes; reduced motion; teste com pessoas surdas |
@@ -31,3 +31,4 @@ como separação perfeita.
 - Não identificar pessoas reais.
 - Não afirmar sarcasmo ou emoção como certeza.
 - Não mudar `main`, nem remover o pipeline anterior.
+\n## Alinhamento forçado\n\nO comando `--align whisperx` atua apenas quando um SRT é fornecido. O texto\noriginal não é reescrito: o WhisperX estima os tempos das palavras no áudio.\nO backend é opcional, requer `vozual[alignment]` e `--language`; se não houver\nresultado válido, o tempo original do SRT é preservado. A precisão ainda precisa\nser avaliada em corpus anotado antes de ser tratada como alinhamento confiável.\n
