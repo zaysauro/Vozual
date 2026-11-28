@@ -2,19 +2,28 @@
   "use strict";
 
   const DEFAULTS = { enabled: true, showContext: true };
+  const POLL_INTERVAL_MS = 750;
   let settings = { ...DEFAULTS };
   let player = null;
   let captionRoot = null;
   let observedCaptionRoot = null;
+  let playerObserver = null;
   let overlayHost = null;
   let overlay = null;
-  let observer = null;
+  let captionObserver = null;
   let scheduled = false;
   let lastText = "";
+  let lastStatus = "Aguardando o player do YouTube…";
+
+  function reportStatus(status) {
+    lastStatus = status;
+    document.documentElement.dataset.vozualStatus = status;
+  }
 
   function readSettings() {
     chrome.storage.local.get(DEFAULTS, (stored) => {
       settings = { ...DEFAULTS, ...stored };
+      lastText = "";
       render();
     });
   }
@@ -55,12 +64,18 @@
     overlay.setAttribute("aria-live", "polite");
     shadow.appendChild(overlay);
     player.appendChild(overlayHost);
+
+    playerObserver = new MutationObserver(scheduleRender);
+    playerObserver.observe(player, { childList: true, subtree: true });
+    reportStatus("Player encontrado. Ative CC para usar o Vozual.");
     return true;
   }
 
   function cleanupOverlay() {
-    if (observer) observer.disconnect();
-    observer = null;
+    if (captionObserver) captionObserver.disconnect();
+    if (playerObserver) playerObserver.disconnect();
+    captionObserver = null;
+    playerObserver = null;
     observedCaptionRoot = null;
     if (captionRoot) captionRoot.style.removeProperty("opacity");
     captionRoot = null;
@@ -71,12 +86,16 @@
     lastText = "";
   }
 
-  function getCaptionText() {
-    const root = document.querySelector(".ytp-caption-window-container");
-    if (!root) return { root: null, text: "" };
-    const segments = Array.from(root.querySelectorAll(".ytp-caption-segment"));
-    const text = segments.map((node) => node.textContent.trim()).filter(Boolean).join(" ");
-    return { root, text: text.replace(/\s+/g, " ").trim() };
+  function bindCaptionObserver(root) {
+    if (root === observedCaptionRoot) return;
+    if (captionObserver) captionObserver.disconnect();
+    captionObserver = null;
+    observedCaptionRoot = root;
+
+    if (root) {
+      captionObserver = new MutationObserver(scheduleRender);
+      captionObserver.observe(root, { subtree: true, childList: true, characterData: true });
+    }
   }
 
   function render() {
@@ -84,34 +103,45 @@
       if (captionRoot) captionRoot.style.removeProperty("opacity");
       if (overlay) overlay.replaceChildren();
       lastText = "";
+      reportStatus("Vozual Live desativado. Legendas nativas restauradas.");
       return;
     }
-    if (!ensureOverlay()) return;
+    if (!ensureOverlay()) {
+      reportStatus("Aguardando o player do YouTube…");
+      return;
+    }
 
-    const current = getCaptionText();
-    if (captionRoot && captionRoot !== current.root) captionRoot.style.removeProperty("opacity");
-    captionRoot = current.root;
+    const snapshot = window.VozualCaptions
+      ? window.VozualCaptions.readCaptionSnapshot(document)
+      : { root: null, text: "" };
 
-    if (!current.text) {
+    if (captionRoot && captionRoot !== snapshot.root) captionRoot.style.removeProperty("opacity");
+    captionRoot = snapshot.root;
+    bindCaptionObserver(snapshot.root);
+
+    if (!snapshot.text) {
       if (captionRoot) captionRoot.style.removeProperty("opacity");
       overlay.replaceChildren();
       lastText = "";
+      reportStatus("Player pronto. Ative CC para exibir as legendas Vozual.");
       return;
     }
 
-    // Oculta apenas a pintura nativa; mantém os nós e a sincronização do YouTube.
     captionRoot.style.setProperty("opacity", "0", "important");
-    if (current.text === lastText) return;
-    lastText = current.text;
+    if (snapshot.text === lastText) {
+      reportStatus("Legendas Vozual ativas.");
+      return;
+    }
+    lastText = snapshot.text;
 
     const fragment = document.createDocumentFragment();
     const cue = document.createElement("span");
     cue.className = "vozual-caption-text";
-    cue.textContent = current.text;
+    cue.textContent = snapshot.text;
     fragment.appendChild(cue);
 
     const hint = settings.showContext && window.VozualHeuristics
-      ? window.VozualHeuristics.analyzeText(current.text)
+      ? window.VozualHeuristics.analyzeText(snapshot.text)
       : null;
     if (hint) {
       const badge = document.createElement("span");
@@ -121,6 +151,7 @@
       fragment.appendChild(badge);
     }
     overlay.replaceChildren(fragment);
+    reportStatus("Legendas Vozual ativas.");
   }
 
   function scheduleRender() {
@@ -132,46 +163,59 @@
     });
   }
 
-  function watchCaptions() {
-    const root = document.querySelector(".ytp-caption-window-container");
-    if (root !== observedCaptionRoot) {
-      if (observer) observer.disconnect();
-      observer = null;
-      observedCaptionRoot = root;
-      if (root) {
-        observer = new MutationObserver(scheduleRender);
-        observer.observe(root, { subtree: true, childList: true, characterData: true });
-      }
+  function refreshPlayer() {
+    const currentPlayer = document.querySelector(".html5-video-player .html5-video-container");
+    if (!currentPlayer && player) {
+      cleanupOverlay();
+      reportStatus("Player não encontrado. Aguardando navegação do YouTube…");
+      return;
+    }
+    if (currentPlayer !== player) {
+      if (currentPlayer) ensureOverlay();
+      else reportStatus("Aguardando o player do YouTube…");
     }
     render();
   }
 
-  const pageObserver = new MutationObserver(() => {
-    if (!document.querySelector(".html5-video-player")) {
-      cleanupOverlay();
-      return;
-    }
-    watchCaptions();
-  });
-
-  pageObserver.observe(document.documentElement, { childList: true, subtree: true });
-
-  chrome.runtime.onMessage.addListener((message) => {
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "VOZUAL_SET_ENABLED") {
       settings.enabled = Boolean(message.enabled);
       if (typeof message.showContext === "boolean") settings.showContext = message.showContext;
+      lastText = "";
       render();
+      sendResponse?.({ ok: true, status: lastStatus });
+      return true;
     }
+    if (message?.type === "VOZUAL_GET_STATUS") {
+      sendResponse?.({ ok: true, status: lastStatus });
+      return true;
+    }
+    return false;
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
+    let changed = false;
     for (const key of Object.keys(DEFAULTS)) {
-      if (changes[key]) settings[key] = changes[key].newValue;
+      if (changes[key]) {
+        settings[key] = changes[key].newValue;
+        changed = true;
+      }
     }
-    render();
+    if (changed) {
+      // Rebuild the current cue even when its text has not changed.
+      lastText = "";
+      render();
+    }
   });
 
+  document.addEventListener("yt-navigate-finish", refreshPlayer);
+  document.addEventListener("yt-page-data-updated", refreshPlayer);
+  document.addEventListener("fullscreenchange", scheduleRender);
+  window.addEventListener("pageshow", refreshPlayer);
+  window.addEventListener("pagehide", cleanupOverlay);
+
   readSettings();
-  window.setInterval(watchCaptions, 1000);
+  refreshPlayer();
+  window.setInterval(refreshPlayer, POLL_INTERVAL_MS);
 })();

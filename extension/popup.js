@@ -8,18 +8,33 @@ chrome.storage.local.get(defaults, (settings) => {
   showContext.checked = settings.showContext;
 });
 
+chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+  const tab = tabs[0];
+  if (!tab?.id || !tab.url?.includes("youtube.com")) {
+    status.textContent = "Abra um vídeo do YouTube para começar.";
+    return;
+  }
+  chrome.tabs.sendMessage(tab.id, { type: "VOZUAL_GET_STATUS" }, (response) => {
+    if (chrome.runtime.lastError) {
+      status.textContent = "Recarregue a página do YouTube após instalar a extensão.";
+    } else if (response?.status) {
+      status.textContent = response.status;
+    }
+  });
+});
+
 function save() {
   const settings = { enabled: enabled.checked, showContext: showContext.checked };
   chrome.storage.local.set(settings, () => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs[0];
       if (tab?.id && tab.url?.includes("youtube.com")) {
-        chrome.tabs.sendMessage(tab.id, { type: "VOZUAL_SET_ENABLED", ...settings }, () => {
-          if (chrome.runtime.lastError) status.textContent = "Recarregue a página do YouTube para ativar a extensão.";
-          else status.textContent = settings.enabled ? "Vozual Live ativado neste vídeo." : "Legendas nativas restauradas.";
+        chrome.tabs.sendMessage(tab.id, { type: "VOZUAL_SET_ENABLED", ...settings }, (response) => {
+          if (chrome.runtime.lastError) status.textContent = "Recarregue a página do YouTube para aplicar as alterações.";
+          else status.textContent = response?.status || "Configurações salvas.";
         });
       } else {
-        status.textContent = "Configuração salva. Abra um vídeo do YouTube.";
+        status.textContent = "Configurações salvas. Abra um vídeo do YouTube.";
       }
     });
   });

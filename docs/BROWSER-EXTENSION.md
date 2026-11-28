@@ -1,10 +1,9 @@
 # Vozual Live — arquitetura da extensão
 
-## Escopo do primeiro módulo
+## Módulo YouTube
 
-O primeiro módulo é deliberadamente restrito ao YouTube. A extensão consome os
-segmentos de legenda que o player já disponibiliza no DOM; não intercepta
-requisições privadas, não baixa vídeos e não tenta contornar DRM.
+O adaptador consome somente os segmentos de legenda que o player já renderiza.
+Não intercepta requisições privadas, não baixa vídeos e não tenta contornar DRM.
 
 ```
 YouTube CC / DOM
@@ -12,7 +11,7 @@ YouTube CC / DOM
       v
 YouTube content script
       |
-      +--> texto original + atualização do player
+      +--> snapshot de texto normalizado
       |
       v
 heurísticas lexicais locais (opcionais)
@@ -21,22 +20,29 @@ heurísticas lexicais locais (opcionais)
 overlay sincronizado no player
 ```
 
+## Robustez implementada
+
+- Adaptador de DOM isolado em `youtube/captions.js`, com testes unitários.
+- Observador focado no player e no contêiner de legendas.
+- Eventos de navegação SPA do YouTube e fullscreen.
+- Polling leve como fallback para reconstrução do player.
+- Preferências persistidas apenas em `chrome.storage.local`.
+- O popup consulta o estado corrente do adaptador.
+
 ## Contratos
 
-- O texto apresentado é sempre o texto recebido do player; a extensão não o
-  reescreve nem o traduz.
+- O texto apresentado é sempre o texto recebido do player; não traduz nem reescreve.
 - A camada contextual é opcional e independente da legenda.
 - A ausência de correspondência lexical não significa ausência de emoção.
-- A etiqueta é explicitamente apresentada como hipótese textual.
+- As etiquetas são hipóteses textuais, não afirmações sobre estado emocional.
 - Nenhum áudio é capturado nesta etapa.
 - Nenhum dado sai do navegador.
 
-## Roadmap por módulos
+## Próximos módulos
 
-1. YouTube: captura DOM, overlay, controles e testes unitários (este módulo).
-2. Robustez: testes em diferentes layouts, fullscreen, captions multilinha,
-   navegação SPA e idiomas.
-3. Ponte local opt-in: protocolo documentado entre extensão e serviço local Vozual.
-4. Análise acústica sincronizada, com latência e consumo medidos.
-5. Adaptadores separados para cada serviço adicional; nunca presumir que um
-   seletor ou mecanismo do YouTube funcione em Netflix/Prime Video.
+1. Validar YouTube em CC manual/automática, fullscreen e navegação SPA.
+2. Projetar uma ponte local opt-in para análise acústica, com autenticação local,
+   protocolo versionado, limites de latência e desligamento explícito.
+3. Medir a latência e a carga antes de ativar inferência em tempo real.
+4. Criar adaptadores separados para Netflix e Prime Video, sem presumir que os
+   seletores ou mecanismos do YouTube sejam reutilizáveis.

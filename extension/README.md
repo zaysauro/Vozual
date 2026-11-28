@@ -7,45 +7,42 @@ camada visual Vozual sobre o player.
 ## O que esta versão faz
 
 - Funciona em páginas `youtube.com` com legendas/CC ativadas pelo usuário.
-- Observa os segmentos de legenda do player e acompanha suas atualizações.
-- Oculta apenas a pintura da legenda nativa enquanto a camada Vozual está ativa.
+- Observa segmentos de legenda no DOM e acompanha alterações, navegação SPA e fullscreen.
+- Recria o overlay quando o player é substituído durante navegação interna.
 - Mostra o texto original e, quando uma regra lexical conservadora corresponde,
   uma etiqueta como `POSSÍVEL SURPRESA`.
-- Permite ativar/desativar a camada e as pistas contextuais pelo popup.
+- Popup informa se o player foi encontrado, se CC está ativo e se o Vozual está ligado.
+- Preferências ficam em `chrome.storage.local`, somente neste perfil do navegador.
 - Executa a análise no navegador; não envia texto, áudio ou histórico para servidor.
-
-## Limitações explícitas
-
-- Não captura nem analisa o áudio.
-- Não detecta gritos, sussurros, tremor, emoção acústica ou eventos sonoros.
-- As etiquetas são pistas baseadas somente no texto, com confiança limitada; não
-  são afirmações sobre o estado emocional real do personagem.
-- Exige que o usuário ative uma faixa de legenda no YouTube. Não gera transcrição.
-- A estrutura interna do YouTube pode mudar; o adaptador depende dos seletores
-  atuais do player e precisa de testes recorrentes.
-- Este módulo não promete compatibilidade com YouTube Music, embeds ou outros sites.
 
 ## Instalação local (modo desenvolvedor)
 
-1. Baixe/clone o repositório.
-2. Abra `chrome://extensions`.
-3. Ative **Modo do desenvolvedor**.
-4. Clique em **Carregar sem compactação**.
-5. Selecione a pasta `extension/`.
-6. Abra um vídeo no YouTube, ative CC e recarregue a página.
+1. Abra `chrome://extensions`.
+2. Ative **Modo do desenvolvedor**.
+3. Clique em **Carregar sem compactação** e selecione a pasta `extension/`.
+4. Abra um vídeo do YouTube, ative CC e recarregue a página.
 
-Para desligar, use o popup da extensão ou desative a extensão em `chrome://extensions`.
+Após atualizar os arquivos da extensão, clique em **Recarregar** no cartão do Vozual
+em `chrome://extensions` e atualize a aba do YouTube.
 
 ## Testes
 
-Na pasta raiz do repositório, execute:
+Na raiz do repositório:
 
 ```bash
 node --test extension/tests/*.test.js
 ```
 
+## Limitações
+
+- Não captura nem analisa áudio; não detecta gritos, sussurros, tremor ou eventos sonoros.
+- As etiquetas são pistas lexicais, não afirmações sobre o estado emocional real.
+- Exige que o usuário ative uma faixa CC; não gera transcrição.
+- Depende dos seletores DOM atuais do YouTube.
+- Netflix e Prime Video não fazem parte deste módulo.
+
 ## Próxima etapa
 
-Adicionar um adaptador de captura de legendas com testes de integração do player,
-depois investigar a análise acústica em tempo real por uma ponte local opt-in.
-A ponte de áudio não faz parte deste MVP.
+Validar o adaptador em diferentes tipos de legenda, fullscreen e navegação SPA.
+Depois, desenvolver uma ponte local opt-in para análise acústica; a ponte de áudio
+não faz parte desta versão.
