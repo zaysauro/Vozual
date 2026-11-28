@@ -7,6 +7,7 @@ a opção --diarization pyannote.
 from __future__ import annotations
 
 import os
+import inspect
 from collections import defaultdict
 
 from .model import Cue
@@ -58,7 +59,8 @@ def diarize(cues: list[Cue], waveform, sample_rate: int, backend: str = "pyannot
         raise RuntimeError("pyannote.audio não instalado. Rode pip install vozual[diarization].") from exc
 
     try:
-        pipeline = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", token=token)
+        loader_kwargs = {"token": token} if "token" in inspect.signature(Pipeline.from_pretrained).parameters else {"use_auth_token": token}
+        pipeline = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", **loader_kwargs)
         output = pipeline({"waveform": torch.as_tensor(waveform, dtype=torch.float32).unsqueeze(0), "sample_rate": sample_rate})
     except Exception as exc:
         raise RuntimeError("Falha ao carregar/executar pyannote. Verifique o HF_TOKEN e aceite as condições de acesso ao modelo no Hugging Face.") from exc
