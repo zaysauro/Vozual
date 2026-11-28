@@ -1,39 +1,33 @@
-# Vozual Live — extensão Chrome (módulo YouTube)
-
-Adaptador experimental para legendas que o próprio YouTube já renderiza.
+# Vozual Live 0.3.0 — Emotional Subtitles
 
 ## Instalação / atualização
-
 1. Abra `chrome://extensions`.
 2. Ative **Modo do desenvolvedor**.
-3. Carregue a pasta `extension/` ou clique em **Recarregar** após atualizar os arquivos.
-4. Atualize a aba do YouTube, ative CC e abra o popup para consultar o estado.
+3. Clique em **Recarregar** na extensão ou carregue a pasta `extension/`.
+4. Atualize a página do YouTube e ative CC.
 
-## Segurança de exibição
+## Novidades
+- Renderização por palavra/segmento, preservando pontuação e espaços.
+- Cores de emoções independentes das cores gerais das legendas.
+- Animações discretas para medo, raiva, tristeza, alegria e surpresa.
+- Destaque visual para palavras associadas a eventos acústicos SHOUT_DETECTED.
+- Popup com preferências persistentes e cores personalizáveis.
+- Respeito a `prefers-reduced-motion`.
+- Fallback das legendas nativas mantido quando o overlay não está pronto.
 
-A extensão agora monta o overlay diretamente no elemento raiz do player e verifica
-se ele está conectado e tem dimensões antes de ocultar a pintura nativa. Se não
-conseguir montar ou desenhar a substituição, restaura e mantém as legendas do YouTube.
-Desativar o Vozual também restaura imediatamente a legenda original.
+## Limitação acústica importante
+Esta versão **não captura nem analisa áudio** e não detecta gritos por conta própria.
+O destaque de grito está preparado para receber um evento por mensagem de extensão
+ou pelo evento DOM `vozual:audio-event`. O evento deve conter `type`,
+`startTime` e `endTime`, em segundos da linha do tempo do vídeo. Um analisador
+acústico local, com permissões explícitas e sincronização temporal, é uma etapa futura.
 
-## Funcionalidade
-
-- Lê apenas legendas já renderizadas pelo YouTube.
-- Mostra o texto original e pistas lexicais opcionais, conservadoras.
-- Preferências em `chrome.storage.local`; nenhum texto, áudio ou histórico é enviado.
-- O popup informa quando o script está ativo ou quando é necessário recarregar a aba.
-
-## Limitações
-
-- Não captura nem analisa áudio; não detecta gritos, sussurros, tremor ou sons.
-- As etiquetas são hipóteses textuais, não afirmações sobre o estado emocional.
-- Exige CC ativado; não gera transcrição.
-- Depende da estrutura DOM atual do YouTube. Netflix e Prime Video não estão incluídos.
+As emoções atuais são inferências lexicais conservadoras, não leitura comprovada
+do estado emocional de quem fala. O efeito emocional é aplicado à frase atual
+como aproximação, pois o YouTube não fornece alinhamento temporal por palavra.
 
 ## Testes
-
 Na raiz do repositório:
-
 ```bash
 node --test extension/tests/*.test.js
 ```

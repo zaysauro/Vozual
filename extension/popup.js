@@ -1,65 +1,10 @@
-const defaults = { enabled: true, showContext: true };
-const enabled = document.getElementById("enabled");
-const showContext = document.getElementById("showContext");
-const status = document.getElementById("status");
-
-function showStatus(message, kind = "info") {
-  status.textContent = message;
-  status.dataset.kind = kind;
-}
-
-chrome.storage.local.get(defaults, (settings) => {
-  if (chrome.runtime.lastError) {
-    showStatus("Não foi possível ler as configurações locais.", "error");
-    return;
-  }
-  enabled.checked = settings.enabled;
-  showContext.checked = settings.showContext;
-});
-
-function refreshStatus() {
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    const tab = tabs[0];
-    if (!tab?.id || !tab.url?.includes("youtube.com")) {
-      showStatus("Abra uma página do YouTube para iniciar.", "info");
-      return;
-    }
-    chrome.tabs.sendMessage(tab.id, { type: "VOZUAL_GET_STATUS" }, (response) => {
-      if (chrome.runtime.lastError) {
-        showStatus("O script do Vozual não está ativo nesta aba. Recarregue a página do YouTube.", "error");
-      } else if (response?.status) {
-        showStatus(response.status, "ok");
-      } else {
-        showStatus("O YouTube não respondeu ao Vozual. Recarregue a página.", "error");
-      }
-    });
-  });
-}
-
-function save() {
-  const settings = { enabled: enabled.checked, showContext: showContext.checked };
-  chrome.storage.local.set(settings, () => {
-    if (chrome.runtime.lastError) {
-      showStatus("Falha ao salvar as preferências.", "error");
-      return;
-    }
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const tab = tabs[0];
-      if (!tab?.id || !tab.url?.includes("youtube.com")) {
-        showStatus("Preferências salvas. Abra um vídeo do YouTube.", "info");
-        return;
-      }
-      chrome.tabs.sendMessage(tab.id, { type: "VOZUAL_SET_ENABLED", ...settings }, (response) => {
-        if (chrome.runtime.lastError) {
-          showStatus("Preferências salvas, mas o script não respondeu. Recarregue a aba.", "error");
-        } else {
-          showStatus(response?.status || "Preferências salvas.", "ok");
-        }
-      });
-    });
-  });
-}
-
-enabled.addEventListener("change", save);
-showContext.addEventListener("change", save);
-refreshStatus();
+const defaults={enabled:true,showContext:true,captionBackground:true,coloredCaptions:false,coloredEmotions:true,emotionalAnimations:true,shoutHighlight:true,animationIntensity:"soft",shoutScale:1.6,emotionDetection:true,emotionColors:{fear:"#65b9ff",anger:"#ff6262",sadness:"#91a8c8",joy:"#ffd65a",surprise:"#c49aff",tension:"#ff9b54"}};
+const ids=["enabled","showContext","captionBackground","coloredCaptions","coloredEmotions","emotionalAnimations","shoutHighlight","animationIntensity","shoutScale","emotionDetection"];
+const colors={fear:"colorFear",anger:"colorAnger",sadness:"colorSadness",joy:"colorJoy",surprise:"colorSurprise"};
+const $=id=>document.getElementById(id),status=$("status");
+function readForm(){const s={};ids.forEach(id=>s[id]=["animationIntensity","shoutScale"].includes(id)?$(id).value:$(id).checked);s.shoutScale=Number(s.shoutScale);s.emotionColors={};Object.entries(colors).forEach(([key,id])=>s.emotionColors[key]=$(id).value);return s;}
+function apply(s){ids.forEach(id=>{if($(id))$(id).type==="checkbox"?$(id).checked=Boolean(s[id]):$(id).value=String(s[id]);});Object.entries(colors).forEach(([key,id])=>$(id).value=s.emotionColors?.[key]||defaults.emotionColors[key]);}
+function save(){const settings=readForm();chrome.storage.local.set(settings,()=>{if(chrome.runtime.lastError){status.textContent="Falha ao salvar preferências.";return;}chrome.tabs.query({active:true,currentWindow:true},tabs=>{const tab=tabs[0];if(!tab?.id||!tab.url?.includes("youtube.com")){status.textContent="Preferências salvas. Abra um vídeo do YouTube.";return;}chrome.tabs.sendMessage(tab.id,{type:"VOZUAL_SET_SETTINGS",settings},response=>{status.textContent=chrome.runtime.lastError?"Preferências salvas. Recarregue a aba do YouTube.":response?.status||"Preferências aplicadas.";});});});}
+chrome.storage.local.get(defaults,s=>{if(chrome.runtime.lastError){status.textContent="Não foi possível ler as preferências.";return;}apply({...defaults,...s,emotionColors:{...defaults.emotionColors,...s.emotionColors}});});
+[...ids.map($),...Object.values(colors).map($)].forEach(el=>el.addEventListener("change",save));
+chrome.tabs.query({active:true,currentWindow:true},tabs=>{const tab=tabs[0];if(!tab?.id||!tab.url?.includes("youtube.com")){status.textContent="Abra uma página do YouTube para iniciar.";return;}chrome.tabs.sendMessage(tab.id,{type:"VOZUAL_GET_STATUS"},response=>{status.textContent=chrome.runtime.lastError?"Script não ativo. Recarregue a página do YouTube.":response?.status||"Aguardando o YouTube.";});});

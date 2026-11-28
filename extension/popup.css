@@ -1,12 +1,1 @@
-* { box-sizing: border-box; }
-body { width: 310px; margin: 0; background: #111318; color: #f4f4f5; font: 13px/1.45 Arial, sans-serif; }
-main { padding: 17px; }
-header { display: flex; align-items: center; gap: 11px; margin-bottom: 18px; }
-.mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: #f2c94c; color: #171717; font-size: 22px; font-weight: 900; }
-h1 { margin: 0; font-size: 17px; }
-header p, small { display: block; margin: 2px 0 0; color: #a1a1aa; font-size: 11px; }
-.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid #292b33; cursor: pointer; }
-.toggle strong { font-size: 13px; }
-input { width: 17px; height: 17px; accent-color: #f2c94c; }
-#status { min-height: 34px; margin: 12px 0; padding: 9px; border-radius: 7px; background: #20232b; color: #c9c9d0; font-size: 11px; }
-footer { padding-top: 10px; border-top: 1px solid #292b33; color: #858590; font-size: 10px; }
+*{box-sizing:border-box}body{width:360px;margin:0;background:#111318;color:#f4f4f5;font:13px/1.45 Arial,sans-serif}main{padding:16px}header{display:flex;align-items:center;gap:11px;margin-bottom:14px}.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#f2c94c;color:#171717;font-size:22px;font-weight:900}h1{margin:0;font-size:17px}header p,small{display:block;margin:2px 0 0;color:#a1a1aa;font-size:11px}section{border-top:1px solid #292b33;padding-top:9px;margin-top:9px}h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#f2c94c;margin:0 0 4px}.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;cursor:pointer}.toggle strong{font-size:12px}input[type=checkbox]{width:17px;height:17px;accent-color:#f2c94c;flex-shrink:0}.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}.color-grid label,.field{display:flex;align-items:center;justify-content:space-between;color:#c9c9d0;font-size:11px}.color-grid input{width:34px;height:23px;border:0;background:none;padding:0}.field{padding:6px 0}select{background:#20232b;color:#f4f4f5;border:1px solid #3a3d47;border-radius:5px;padding:5px}#status{min-height:32px;margin:12px 0 8px;padding:8px;border-radius:7px;background:#20232b;color:#c9c9d0;font-size:11px}footer{padding-top:9px;border-top:1px solid #292b33;color:#858590;font-size:10px}

@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vozual Live</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <main>
-    <header>
-      <div class="mark">V</div>
-      <div><h1>Vozual Live</h1><p>YouTube · módulo inicial</p></div>
-    </header>
-    <label class="toggle"><span><strong>Legendas Vozual</strong><small>Substituir visualmente a legenda nativa</small></span><input id="enabled" type="checkbox"></label>
-    <label class="toggle"><span><strong>Pistas contextuais</strong><small>Mostrar hipóteses lexicais conservadoras</small></span><input id="showContext" type="checkbox"></label>
-    <p id="status" role="status" aria-live="polite">Verificando conexão com o YouTube…</p>
-    <footer>Processamento local · sem envio de dados</footer>
-  </main>
-  <script src="popup.js"></script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vozual Live</title><link rel="stylesheet" href="popup.css"></head>
+<body><main>
+<header><div class="mark">V</div><div><h1>Vozual Live</h1><p>YouTube · Emotional Subtitles 0.3</p></div></header>
+<section><h2>Legendas</h2>
+<label class="toggle"><span><strong>Legendas Vozual</strong><small>Substituir visualmente a legenda nativa</small></span><input id="enabled" type="checkbox"></label>
+<label class="toggle"><span><strong>Fundo das legendas</strong><small>Faixa escura atrás das palavras</small></span><input id="captionBackground" type="checkbox"></label>
+<label class="toggle"><span><strong>Legendas coloridas</strong><small>Colorização geral (independente das emoções)</small></span><input id="coloredCaptions" type="checkbox"></label>
+</section>
+<section><h2>Emoções</h2>
+<label class="toggle"><span><strong>Identificar emoções</strong><small>Inferência experimental pelo texto</small></span><input id="emotionDetection" type="checkbox"></label>
+<label class="toggle"><span><strong>Mostrar pista textual</strong><small>Exibir etiqueta explicativa</small></span><input id="showContext" type="checkbox"></label>
+<label class="toggle"><span><strong>Emoções coloridas</strong><small>Aplicar cor aos trechos associados</small></span><input id="coloredEmotions" type="checkbox"></label>
+<label class="toggle"><span><strong>Animações emocionais</strong><small>Efeitos discretos por emoção</small></span><input id="emotionalAnimations" type="checkbox"></label>
+<div class="color-grid">
+<label>Medo <input type="color" id="colorFear"></label><label>Raiva <input type="color" id="colorAnger"></label>
+<label>Tristeza <input type="color" id="colorSadness"></label><label>Alegria <input type="color" id="colorJoy"></label>
+<label>Surpresa <input type="color" id="colorSurprise"></label>
+</div></section>
+<section><h2>Gritos e intensidade vocal</h2>
+<label class="toggle"><span><strong>Destaque de gritos</strong><small>Requer evento enviado pelo analisador acústico</small></span><input id="shoutHighlight" type="checkbox"></label>
+<label class="field">Tamanho da palavra gritada <select id="shoutScale"><option value="1.3">1,3×</option><option value="1.6">1,6×</option><option value="2">2×</option></select></label>
+<label class="field">Intensidade das animações <select id="animationIntensity"><option value="soft">Suave</option><option value="medium">Média</option><option value="strong">Forte</option></select></label>
+</section>
+<p id="status" role="status" aria-live="polite">Verificando conexão…</p><footer>Processamento visual local · sem captura de áudio nesta versão</footer>
+</main><script src="popup.js"></script></body></html>
