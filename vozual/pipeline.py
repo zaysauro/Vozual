@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Optional
 
 from . import __version__
+from .alignment import align_srt
 from .audio import load_audio, media_duration
 from .diarization import diarize
 from .emotion import get_backend as emotion_backend
@@ -23,6 +24,7 @@ def analyze(
     emotion: str = "heuristic",
     events: str = "energy",
     diarization: str = "none",
+    alignment: str = "none",
     smooth: bool = True,
     log=print,
 ) -> Document:
@@ -40,6 +42,16 @@ def analyze(
         log(f"[vozual] transcrevendo com Whisper ({whisper_model})")
         cues, detected = transcribe_whisper(media, model_size=whisper_model, language=language)
     log(f"[vozual] {len(cues)} blocos, {sum(len(c.words) for c in cues)} palavras")
+
+    if alignment != "none":
+        if alignment != "whisperx":
+            raise ValueError(f"backend de alinhamento desconhecido: {alignment}")
+        if not srt:
+            log("[vozual] alinhamento ignorado: a transcrição Whisper já fornece timestamps por palavra")
+        else:
+            log("[vozual] alinhando palavras com WhisperX")
+            aligned_count = align_srt(cues, media, detected or language or "", device="cpu")
+            log(f"[vozual] {aligned_count} palavras alinhadas")
 
     if diarization != "none":
         log(f"[vozual] diarização: {diarization}")
@@ -80,7 +92,7 @@ def analyze(
             "name": "vozual", "version": __version__,
             "transcription": "srt" if srt else f"faster-whisper:{whisper_model}",
             "emotion": emo.name if not hybrid else "hybrid(heuristic+lexicon)",
-            "events": events, "diarization": diarization,
+            "events": events, "diarization": diarization, "alignment": alignment,
             "elapsed_s": round(time.time() - t0, 2),
         },
     )
