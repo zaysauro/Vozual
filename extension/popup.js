@@ -3,14 +3,14 @@ const enabled = document.getElementById("enabled");
 const showContext = document.getElementById("showContext");
 const status = document.getElementById("status");
 
-chrome.storage.sync.get(defaults, (settings) => {
+chrome.storage.local.get(defaults, (settings) => {
   enabled.checked = settings.enabled;
   showContext.checked = settings.showContext;
 });
 
 function save() {
   const settings = { enabled: enabled.checked, showContext: showContext.checked };
-  chrome.storage.sync.set(settings, () => {
+  chrome.storage.local.set(settings, () => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs[0];
       if (tab?.id && tab.url?.includes("youtube.com")) {

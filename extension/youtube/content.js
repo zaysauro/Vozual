@@ -13,7 +13,7 @@
   let lastText = "";
 
   function readSettings() {
-    chrome.storage.sync.get(DEFAULTS, (stored) => {
+    chrome.storage.local.get(DEFAULTS, (stored) => {
       settings = { ...DEFAULTS, ...stored };
       render();
     });
@@ -165,7 +165,7 @@
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync") return;
+    if (area !== "local") return;
     for (const key of Object.keys(DEFAULTS)) {
       if (changes[key]) settings[key] = changes[key].newValue;
     }
