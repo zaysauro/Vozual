@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--srt", help="usa uma transcrição .srt existente em vez do Whisper")
     a.add_argument("--model", default="base", help="tamanho do Whisper: tiny, base, small, medium, large-v3")
     a.add_argument("--language", help="código do idioma, ex.: pt (padrão: detectar)")
-    a.add_argument("--emotion", default="heuristic", choices=["heuristic", "emotion2vec"])
+    a.add_argument("--emotion", default="heuristic", choices=["heuristic", "emotion2vec", "hybrid"])
     a.add_argument("--events", default="energy", choices=["none", "energy", "panns"])
     a.add_argument("--no-smooth", action="store_true", help="não suavizar entre palavras vizinhas")
     a.add_argument("-o", "--out", help="pasta de saída (padrão: ao lado da mídia)")
