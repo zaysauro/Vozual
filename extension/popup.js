@@ -1,6 +1,6 @@
-const defaults={enabled:true,showContext:true,captionBackground:true,coloredCaptions:false,coloredEmotions:true,emotionalAnimations:true,shoutHighlight:true,animationIntensity:"soft",shoutScale:1.6,emotionDetection:true,emotionColors:{fear:"#65b9ff",anger:"#ff6262",sadness:"#91a8c8",joy:"#ffd65a",surprise:"#c49aff",tension:"#ff9b54"}};
+const defaults={enabled:true,showContext:true,captionBackground:true,coloredCaptions:false,coloredEmotions:true,emotionalAnimations:true,shoutHighlight:true,animationIntensity:"soft",shoutScale:1.6,emotionDetection:true,emotionColors:{fear:"#65b9ff",anger:"#ff6262",sadness:"#91a8c8",joy:"#ffd65a",surprise:"#c49aff",tension:"#ff9b54",neutral:"#ffffff"}};
 const ids=["enabled","showContext","captionBackground","coloredCaptions","coloredEmotions","emotionalAnimations","shoutHighlight","animationIntensity","shoutScale","emotionDetection"];
-const colors={fear:"colorFear",anger:"colorAnger",sadness:"colorSadness",joy:"colorJoy",surprise:"colorSurprise"};
+const colors={fear:"colorFear",anger:"colorAnger",sadness:"colorSadness",joy:"colorJoy",surprise:"colorSurprise",neutral:"colorNeutral"};
 const $=id=>document.getElementById(id),status=$("status");
 function readForm(){const s={};ids.forEach(id=>s[id]=["animationIntensity","shoutScale"].includes(id)?$(id).value:$(id).checked);s.shoutScale=Number(s.shoutScale);s.emotionColors={};Object.entries(colors).forEach(([key,id])=>s.emotionColors[key]=$(id).value);return s;}
 function apply(s){ids.forEach(id=>{if($(id))$(id).type==="checkbox"?$(id).checked=Boolean(s[id]):$(id).value=String(s[id]);});Object.entries(colors).forEach(([key,id])=>$(id).value=s.emotionColors?.[key]||defaults.emotionColors[key]);}

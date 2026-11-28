@@ -4,12 +4,12 @@
     enabled: true, showContext: true, coloredCaptions: false, coloredEmotions: true,
     emotionalAnimations: true, shoutHighlight: true, animationIntensity: "soft",
     shoutScale: 1.6, captionBackground: true, emotionDetection: true,
-    emotionColors: { fear:"#65b9ff", anger:"#ff6262", sadness:"#91a8c8", joy:"#ffd65a", surprise:"#c49aff", tension:"#ff9b54" }
+    emotionColors: { fear:"#65b9ff", anger:"#ff6262", sadness:"#91a8c8", joy:"#ffd65a", surprise:"#c49aff", tension:"#ff9b54", neutral:"#ffffff" }
   };
   const PLAYER_SELECTOR = ".html5-video-player";
   let settings = structuredClone(DEFAULTS), player = null, captionRoot = null, observedRoot = null;
   let playerObserver = null, captionObserver = null, overlayHost = null, overlay = null;
-  let scheduled = false, lastText = "", lastStatus = "Iniciando o Vozual Live…";
+  let scheduled = false, lastText = "", lastVisualState = "", lastStatus = "Iniciando o Vozual Live…";
   let activeAudioEvent = null;
 
   function reportStatus(s) { lastStatus = s; document.documentElement.dataset.vozualStatus = s; }
@@ -37,7 +37,7 @@
       :host{all:initial}
       .stage{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;padding:0 4% 9%;pointer-events:none;overflow:visible}
       .caption{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.08em .24em;max-width:94%;color:#fff;text-align:center;font:700 clamp(18px,2.2vw,30px)/1.38 Arial,Helvetica,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 2px 4px #000,1px 1px 2px #000,-1px -1px 2px #000}
-      .word{display:inline-block;position:relative;padding:1px 2px;border-radius:3px}
+      .word{display:inline-block;position:relative;padding:1px 2px;border-radius:3px}\n      .caption.intensity-medium .emotion-fear{animation-duration:.48s}.caption.intensity-medium .emotion-anger{animation-duration:.62s}.caption.intensity-medium .emotion-joy{animation-duration:.55s}\n      .caption.intensity-strong .emotion-fear{animation-name:fear-shake-strong;animation-duration:.5s}.caption.intensity-strong .emotion-anger{animation-duration:.72s}.caption.intensity-strong .emotion-joy{animation-duration:.62s}\n      @keyframes fear-shake-strong{0%,100%{transform:translate(0)}20%{transform:translate(-2px,1px)}45%{transform:translate(2px,-1px)}70%{transform:translate(-1.5px,0)}}
       .word.bg{background:rgb(0 0 0 / 78%);box-shadow:0 0 0 2px rgb(0 0 0 / 78%)}
       .word.emotion-colored{color:var(--emotion-color);text-shadow:0 1px 4px #000,0 0 9px color-mix(in srgb,var(--emotion-color),transparent 48%)}
       .word.emotion-fear{animation: fear-shake .34s ease-in-out 1}
@@ -67,7 +67,7 @@
   function cleanupOverlay() {
     restoreNative(); playerObserver?.disconnect(); captionObserver?.disconnect();
     playerObserver = captionObserver = null; observedRoot = captionRoot = null;
-    overlayHost?.remove(); overlayHost = overlay = player = null; lastText = "";
+    overlayHost?.remove(); overlayHost = overlay = player = null; lastText = ""; lastVisualState = "";
   }
   function bindCaptionObserver(root) {
     if (root === observedRoot) return;
@@ -123,7 +123,7 @@
       restoreNative(); overlay.replaceChildren(); lastText="";
       reportStatus(snapshot.root ? "CC ativo; aguardando legenda…" : "Player pronto. Ative CC no YouTube."); return;
     }
-    if (snapshot.text !== lastText || activeAudioEvent) { overlay.replaceChildren(renderWords(snapshot.text)); lastText = snapshot.text; }
+    const shoutActive = Boolean(settings.shoutHighlight && activeAudioEvent && activeAudioEvent.type === "SHOUT_DETECTED" && isInAudioWindow(activeAudioEvent));\n    const visualState = snapshot.text + "|" + shoutActive + "|" + (getEmotion(snapshot.text)?.emotion || "none");\n    if (visualState !== lastVisualState) { overlay.replaceChildren(renderWords(snapshot.text)); lastText = snapshot.text; lastVisualState = visualState; }
     const pr = player.getBoundingClientRect(), hr = overlayHost.getBoundingClientRect();
     const ready = overlayHost.isConnected && pr.width>0 && pr.height>0 && hr.width>0 && hr.height>0 && overlay.textContent.includes(snapshot.text);
     if (!ready) { restoreNative(); reportStatus("Overlay indisponível. Legendas nativas mantidas."); return; }
@@ -138,18 +138,18 @@
     render();
   }
   chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
-    if(message?.type==="VOZUAL_SET_SETTINGS"){ settings=mergeSettings(message.settings||{}); lastText=""; render(); sendResponse?.({ok:true,status:lastStatus}); return true; }
+    if(message?.type==="VOZUAL_SET_SETTINGS"){ settings=mergeSettings(message.settings||{}); lastText=""; lastVisualState=""; render(); sendResponse?.({ok:true,status:lastStatus}); return true; }
     if(message?.type==="VOZUAL_GET_STATUS"){sendResponse?.({ok:true,status:lastStatus});return true;}
-    if(message?.type==="VOZUAL_AUDIO_EVENT"){activeAudioEvent=message.event||null;lastText="";render();sendResponse?.({ok:true});return true;}
+    if(message?.type==="VOZUAL_AUDIO_EVENT"){activeAudioEvent=message.event||null;lastText="";lastVisualState="";render();sendResponse?.({ok:true});return true;}
     return false;
   });
   // Bridge for an explicitly permissioned local audio analyser. This is an event
   // contract only; this extension version does not capture or analyse audio.
-  window.addEventListener("vozual:audio-event", event => { activeAudioEvent=event.detail||null;lastText="";render(); });
+  window.addEventListener("vozual:audio-event", event => { activeAudioEvent=event.detail||null;lastText="";lastVisualState="";render(); });
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area!=="local")return;
     const changed=Object.keys(changes).some(k=>k in DEFAULTS);
-    if(changed) chrome.storage.local.get(DEFAULTS,stored=>{settings=mergeSettings(stored);lastText="";render();});
+    if(changed) chrome.storage.local.get(DEFAULTS,stored=>{settings=mergeSettings(stored);lastText="";lastVisualState="";render();});
   });
   document.addEventListener("yt-navigate-finish",refreshPlayer);
   document.addEventListener("yt-page-data-updated",refreshPlayer);
