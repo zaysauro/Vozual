@@ -76,7 +76,16 @@ No player: tecla **P** alterna o modo plano para comparar; o controle **Intensid
 - Com `--srt`, o tempo de cada palavra é estimado proporcionalmente dentro do bloco. Para tempo real por palavra, use o Whisper.
 - Ainda não há modo em tempo real (streaming).
 
-## Inteligência contextual (experimental)\n\nO backend opcional `--emotion hybrid` combina sinais acústicos com pistas\nlinguísticas auditáveis em português e inglês. Registra evidências e possíveis\nconflitos no campo `context` de cada legenda. Sarcasmo é apenas uma hipótese;\no léxico tem confiança limitada e não substitui modelos emocionais calibrados.\nVeja [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md) e\n[docs/ROADMAP-2.0.md](docs/ROADMAP-2.0.md).\n\n## Roadmap
+## Inteligência contextual (experimental)
+
+O backend opcional `--emotion hybrid` combina sinais acústicos com pistas
+linguísticas auditáveis em português e inglês. Registra evidências e possíveis
+conflitos no campo `context` de cada legenda. Sarcasmo é apenas uma hipótese;
+o léxico tem confiança limitada e não substitui modelos emocionais calibrados.
+Veja [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md) e
+[docs/ROADMAP-2.0.md](docs/ROADMAP-2.0.md).
+
+## Roadmap
 
 1. Tempo real por palavra também a partir de `.srt` (alinhamento forçado com o áudio).
 2. Diarização de falantes.
