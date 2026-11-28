@@ -6,6 +6,7 @@ from typing import Optional
 
 from . import __version__
 from .audio import load_audio, media_duration
+from .diarization import diarize
 from .emotion import get_backend as emotion_backend
 from .events import get_backend as event_backend
 from .fusion import fuse_emotion
@@ -21,6 +22,7 @@ def analyze(
     language: Optional[str] = None,
     emotion: str = "heuristic",
     events: str = "energy",
+    diarization: str = "none",
     smooth: bool = True,
     log=print,
 ) -> Document:
@@ -38,6 +40,10 @@ def analyze(
         log(f"[vozual] transcrevendo com Whisper ({whisper_model})")
         cues, detected = transcribe_whisper(media, model_size=whisper_model, language=language)
     log(f"[vozual] {len(cues)} blocos, {sum(len(c.words) for c in cues)} palavras")
+
+    if diarization != "none":
+        log(f"[vozual] diarização: {diarization}")
+        diarize(cues, y, sr, backend=diarization)
 
     log("[vozual] extraindo prosódia (volume, pitch, tremor)")
     frames = extract_frames(y, sr)
@@ -74,7 +80,8 @@ def analyze(
             "name": "vozual", "version": __version__,
             "transcription": "srt" if srt else f"faster-whisper:{whisper_model}",
             "emotion": emo.name if not hybrid else "hybrid(heuristic+lexicon)",
-            "events": events, "elapsed_s": round(time.time() - t0, 2),
+            "events": events, "diarization": diarization,
+            "elapsed_s": round(time.time() - t0, 2),
         },
     )
     log(f"[vozual] pronto em {time.time() - t0:.1f}s")
