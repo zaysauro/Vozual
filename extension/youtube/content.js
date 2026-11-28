@@ -108,7 +108,7 @@
     }
     return frag;
   }
-  function isInAudioWindow(event) {
+  function isShoutedToken(token, event) {\n    const normalize = value => String(value || "").toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^\\p{L}\\p{N}]/gu, "");\n    const target = normalize(token);\n    const words = String(event?.transcript || "").split(/\\s+/).map(normalize).filter(Boolean);\n    return Boolean(target && words.includes(target));\n  }\n  function isInAudioWindow(event) {
     const video = document.querySelector("video");
     if (!video || !Number.isFinite(event.startTime) || !Number.isFinite(event.endTime)) return false;
     return video.currentTime >= event.startTime && video.currentTime <= event.endTime;
