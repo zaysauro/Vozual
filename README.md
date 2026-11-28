@@ -29,6 +29,7 @@ git clone https://github.com/zaysauro/Vozual && cd Vozual
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"            # núcleo (numpy, librosa, scipy)
 pip install -e ".[whisper]"        # opcional: transcrição automática
+pip install -e ".[alignment]"      # opcional: alinhamento forçado WhisperX
 brew install ffmpeg                # para ler mp4/mkv/mp3
 ```
 
@@ -40,6 +41,10 @@ vozual analyze video.mp4 --language pt
 
 # Com um .srt que você já tem
 vozual analyze video.mp4 --srt video.srt
+
+# Alinhamento de palavras de um SRT com o áudio (WhisperX; idioma obrigatório)
+pip install -e ".[alignment]"
+vozual analyze video.mp4 --srt video.srt --language pt --align whisperx
 
 # Diarização opcional de falantes (requer acesso ao modelo Hugging Face)
 pip install -e ".[diarization]"
@@ -78,7 +83,7 @@ No player: tecla **P** alterna o modo plano para comparar; o controle **Intensid
 - **Tremor** é detectado por periodicidade (3 a 12 Hz) em trechos sonoros contínuos de pelo menos 0,4 s. Foi calibrado para não disparar em fala normal; o preço é perder tremores leves ou em fala muito picotada. A frase trêmula da demo sintética, por exemplo, ainda não dispara com a voz do macOS.
 - O backend heurístico de emoção não estima valência (positivo/negativo); para isso use `--emotion emotion2vec`.
 - O detector `energy` sabe que *existe* um som, não *qual*; para rótulos use `--events panns`.
-- Com `--srt`, o tempo de cada palavra é estimado proporcionalmente dentro do bloco. Para tempo real por palavra, use o Whisper.
+- Com `--srt`, o tempo de cada palavra é estimado proporcionalmente dentro do bloco. Use `--align whisperx` para tentar alinhar as palavras ao áudio; o backend é opcional e a qualidade depende do idioma, áudio e modelo. O alinhamento não reescreve o texto.
 - Ainda não há modo em tempo real (streaming).
 
 ## Inteligência contextual (experimental)
@@ -92,9 +97,9 @@ Veja [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md) e
 
 ## Roadmap
 
-1. Tempo real por palavra também a partir de `.srt` (alinhamento forçado com o áudio).
+1. Avaliação do alinhamento forçado em corpus anotado e suporte a mais idiomas.
 2. Diarização de falantes.
-3. Camada de imagem: expressão facial e cortes de cena para desambiguar emoção.
+3. Camada de imagem: eventos visuais e cortes de cena, com controles explícitos.
 4. Estudo com usuários surdos para calibrar os mapeamentos e as cores.
 5. Modo streaming (< 500 ms de latência).
 
