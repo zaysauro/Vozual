@@ -24,9 +24,9 @@ def analyze(
     emotion: str = "heuristic",
     events: str = "energy",
     diarization: str = "none",
-    alignment: str = "none",
     smooth: bool = True,
     log=print,
+    alignment: str = "none",
 ) -> Document:
     t0 = time.time()
     media = Path(media)
