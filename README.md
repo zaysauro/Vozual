@@ -60,7 +60,17 @@ vozual export video.vzl.json --format ass -o video.ass
 
 Saídas de `analyze`: `nome.vzl.json`, `nome.srt` e `nome.ass`.
 
-### Demo sem vídeo
+## Vozual Live — extensão Chrome experimental
+
+O primeiro adaptador de navegador é para YouTube. Ele reaproveita as legendas
+que o próprio player já exibe e adiciona uma camada contextual opcional.
+A extensão não captura áudio nesta etapa; as etiquetas são hipóteses lexicais,
+não análise emocional acústica.
+
+Veja [extension/README.md](extension/README.md) para instalação local e
+[docs/BROWSER-EXTENSION.md](docs/BROWSER-EXTENSION.md) para arquitetura e roadmap.
+
+## Demo sem vídeo
 
 No macOS, gera uma cena sintética com a voz do sistema (fala normal, grito, sussurro, voz trêmula, porta batendo):
 
@@ -107,6 +117,7 @@ Veja [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md) e
 
 ```bash
 pytest -q
+node --test extension/tests/*.test.js
 ```
 
 Licença MIT.

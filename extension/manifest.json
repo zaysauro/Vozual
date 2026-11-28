@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Vozual Live — YouTube",
+  "version": "0.1.0",
+  "description": "Adiciona pistas contextuais experimentais às legendas do YouTube.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "action": {
+    "default_title": "Vozual Live",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["youtube/heuristics.js", "youtube/content.js"],
+      "css": ["youtube/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
