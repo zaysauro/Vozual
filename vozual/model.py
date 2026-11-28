@@ -48,6 +48,8 @@ class Cue:
     arousal: float = 0.0  # 0 (calmo) .. 1 (muito ativado)
     valence: float = 0.0  # -1 (negativo) .. 0 .. 1 (positivo)
     emotion_confidence: float = 0.0
+    # Evidências semânticas e multimodais opcionais; preserva compatibilidade.
+    context: dict[str, Any] = field(default_factory=dict)
 
     @property
     def text(self) -> str:

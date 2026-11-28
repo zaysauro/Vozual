@@ -29,30 +29,36 @@ git clone https://github.com/zaysauro/Vozual && cd Vozual
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"            # núcleo (numpy, librosa, scipy)
 pip install -e ".[whisper]"        # opcional: transcrição automática
+pip install -e ".[alignment]"      # opcional: alinhamento forçado WhisperX
 brew install ffmpeg                # para ler mp4/mkv/mp3
 ```
 
 ## Uso
 
 ```bash
-# Com transcrição automática (Whisper)
 vozual analyze video.mp4 --language pt
-
-# Com um .srt que você já tem
 vozual analyze video.mp4 --srt video.srt
-
-# Abre o player web local com legendas vivas
+pip install -e ".[alignment]"
+vozual analyze video.mp4 --srt video.srt --language pt --align whisperx
+pip install -e ".[diarization]"
+export HF_TOKEN="seu_token_hugging_face"
+vozual analyze video.mp4 --language pt --diarization pyannote
 vozual play video.vzl.json --media video.mp4
-
-# Converte o .vzl para outro formato
 vozual export video.vzl.json --format ass -o video.ass
 ```
 
-Saídas de `analyze`: `nome.vzl.json`, `nome.srt`, `nome.ass`.
+Saídas de `analyze`: `nome.vzl.json`, `nome.srt` e `nome.ass`.
 
-### Demo sem vídeo
+## Vozual Live — extensão Chrome experimental
 
-No macOS, gera uma cena sintética com a voz do sistema (fala normal, grito, sussurro, voz trêmula, porta batendo):
+O primeiro adaptador de navegador é para YouTube. Ele reaproveita as legendas
+que o próprio player já exibe e adiciona uma camada contextual opcional.
+A extensão não captura áudio nesta etapa; as etiquetas são hipóteses lexicais,
+não análise emocional acústica.
+
+Veja [extension/README.md](extension/README.md) e [docs/BROWSER-EXTENSION.md](docs/BROWSER-EXTENSION.md).
+
+## Demo sem vídeo
 
 ```bash
 python examples/make_demo.py
@@ -60,34 +66,30 @@ vozual analyze examples/demo.wav --srt examples/demo.transcript.srt
 vozual play examples/demo.vzl.json
 ```
 
-No player: tecla **P** alterna o modo plano para comparar; o controle **Intensidade** vai de 0 a 2; cada dimensão (tamanho, tremor, cor, espaçamento, sons) pode ser desligada.
-
 ## Princípios de design
 
 - **Relativo ao falante.** Nada é absoluto; `loudness = 1` significa "o mais alto que *essa pessoa* fala".
 - **O bloco inteiro aparece de uma vez**, já estilizado. Revelar palavra por palavra prejudica a leitura.
-- **Poucas dimensões ao mesmo tempo**, suavizadas, e tudo ajustável pelo usuário. Pesquisas com pessoas surdas sobre legendas emotivas mostram boa recepção e também fadiga quando o efeito é exagerado. Co-design com usuários surdos é parte do roadmap, não um extra.
+- **Poucas dimensões ao mesmo tempo**, suavizadas, e tudo ajustável pelo usuário.
 
 ## Limitações conhecidas (v0.1)
 
-- **Tremor** é detectado por periodicidade (3 a 12 Hz) em trechos sonoros contínuos de pelo menos 0,4 s. Foi calibrado para não disparar em fala normal; o preço é perder tremores leves ou em fala muito picotada. A frase trêmula da demo sintética, por exemplo, ainda não dispara com a voz do macOS.
-- O backend heurístico de emoção não estima valência (positivo/negativo); para isso use `--emotion emotion2vec`.
-- O detector `energy` sabe que *existe* um som, não *qual*; para rótulos use `--events panns`.
-- Com `--srt`, o tempo de cada palavra é estimado proporcionalmente dentro do bloco. Para tempo real por palavra, use o Whisper.
-- Ainda não há modo em tempo real (streaming).
+- Tremor é detectado por periodicidade em trechos sonoros contínuos; a sensibilidade precisa de avaliação.
+- O backend heurístico de emoção não estima valência; use `--emotion emotion2vec` para o modelo opcional.
+- O detector `energy` sabe que existe um som, não qual; para rótulos use `--events panns`.
+- Com SRT, o tempo de cada palavra é estimado proporcionalmente; `--align whisperx` tenta alinhar sem reescrever texto.
+- Ainda não há modo streaming.
 
-## Roadmap
+## Inteligência contextual (experimental)
 
-1. Tempo real por palavra também a partir de `.srt` (alinhamento forçado com o áudio).
-2. Diarização de falantes.
-3. Camada de imagem: expressão facial e cortes de cena para desambiguar emoção.
-4. Estudo com usuários surdos para calibrar os mapeamentos e as cores.
-5. Modo streaming (< 500 ms de latência).
+O backend opcional `--emotion hybrid` combina sinais acústicos com pistas linguísticas
+auditáveis. Sarcasmo é apenas uma hipótese. Veja [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md).
 
 ## Desenvolvimento
 
 ```bash
 pytest -q
+node --test extension/tests/*.test.js
 ```
 
 Licença MIT.
