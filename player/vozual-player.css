@@ -1,0 +1,81 @@
+:root {
+  --vz-bg: #0b0b0f;
+  --vz-fg: #f4f4f7;
+  --vz-muted: #8a8a99;
+  --vz-accent: #ff5a3c;
+  --vz-caption-size: clamp(18px, 3.4vw, 42px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--vz-bg); color: var(--vz-fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+
+.vz-top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 14px 16px; }
+.vz-top h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+.vz-top h1 span { color: var(--vz-muted); font-weight: 400; margin-left: 8px; font-size: 15px; }
+.vz-files { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--vz-muted); }
+.vz-files input { margin-left: 6px; color: var(--vz-fg); }
+
+.vz-stage { position: relative; background: #000; margin: 0 16px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; max-height: 72vh; }
+.vz-stage video { width: 100%; height: 100%; display: block; background: #000; }
+
+/* Legendas */
+.vz-captions {
+  position: absolute; left: 0; right: 0; bottom: 9%;
+  display: flex; justify-content: center; pointer-events: none;
+  padding: 0 6%;
+}
+.vz-cue {
+  display: inline-block; max-width: 100%; text-align: center;
+  font-size: var(--vz-caption-size); line-height: 1.35;
+  color: #fff; text-shadow: 0 0 6px rgba(0,0,0,.95), 0 2px 2px rgba(0,0,0,.9), 0 0 1px #000;
+  background: rgba(0,0,0,.35); padding: .25em .6em; border-radius: .35em;
+  animation: vz-enter .18s ease-out;
+}
+.vz-cue.vz-emotion-shouting { animation: vz-pop .22s cubic-bezier(.2,.9,.3,1.3); }
+.vz-speaker { display: block; font-size: .55em; color: var(--vz-muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: .2em; }
+
+.vz-word {
+  display: inline-block; vertical-align: baseline; white-space: pre;
+  --s: 1; --w: 400; --amp: 0px; --ls: 0em; --c: #fff;
+  font-size: calc(1em * var(--s));
+  font-weight: var(--w);
+  letter-spacing: var(--ls);
+  color: var(--c);
+  transform-origin: 50% 80%;
+  transition: font-size .08s linear, color .2s;
+}
+.vz-word.vz-tremble { animation: vz-tremor .09s steps(2, jump-none) infinite alternate; }
+.vz-word.vz-tremble.vz-tremble-hi { animation-duration: .07s; }
+
+@keyframes vz-tremor {
+  0%   { transform: translate(calc(-1 * var(--amp)), calc(var(--amp) / 2)) rotate(calc(var(--amp) * -0.25deg / 1px)); }
+  100% { transform: translate(var(--amp), calc(-1 * var(--amp) / 2)) rotate(calc(var(--amp) * 0.25deg / 1px)); }
+}
+@keyframes vz-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes vz-pop { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* Eventos sonoros */
+.vz-events { position: absolute; top: 4%; left: 3%; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.vz-event {
+  display: inline-flex; align-items: center; gap: .4em;
+  font-size: calc(var(--vz-caption-size) * .55 * var(--i, 1));
+  color: #e8e8f0; background: rgba(0,0,0,.55); border-left: 3px solid var(--vz-accent);
+  padding: .25em .6em; border-radius: .3em; animation: vz-enter .2s ease-out;
+}
+
+/* Controles */
+.vz-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 14px 16px; font-size: 14px; color: #d0d0da; }
+.vz-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.vz-range input { width: 160px; }
+.vz-range output { min-width: 2.5em; color: var(--vz-muted); font-variant-numeric: tabular-nums; }
+.vz-foot { padding: 0 16px 20px; color: var(--vz-muted); font-size: 13px; }
+.vz-foot code { background: #1a1a22; padding: 1px 6px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-word.vz-tremble { animation-duration: .25s; }
+  .vz-cue, .vz-event { animation: none; }
+}
+@media (max-width: 720px) {
+  .vz-stage { margin: 0 8px; }
+  .vz-controls { font-size: 13px; }
+}

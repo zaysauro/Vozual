@@ -1,0 +1,19 @@
+1
+00:00:00,500 --> 00:00:03,436
+Oi, tudo bem? Que bom te ver por aqui.
+
+2
+00:00:03,886 --> 00:00:06,400
+Sai daqui agora! Eu já falei!
+
+3
+00:00:06,850 --> 00:00:09,472
+não... por favor, não faz isso
+
+4
+00:00:09,922 --> 00:00:12,242
+eu... eu estou com muito medo
+
+5
+00:00:13,592 --> 00:00:16,518
+Ufa. Passou. Tá tudo bem agora.

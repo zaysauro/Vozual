@@ -1,0 +1,437 @@
+{
+  "media": {
+    "path": "demo.wav",
+    "duration": 16.968,
+    "sample_rate": 16000
+  },
+  "language": null,
+  "speakers": [
+    {
+      "id": "S1",
+      "name": null,
+      "baseline": {
+        "loudness_db_median": -15.2343,
+        "loudness_db_p95": -2.9626,
+        "loudness_db_p10": -42.9295,
+        "pitch_hz_median": 182.9396,
+        "chars_per_second_median": 9.9404
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": 1,
+      "start": 0.5,
+      "end": 3.436,
+      "words": [
+        {
+          "text": "Oi,",
+          "start": 0.5,
+          "end": 0.801,
+          "loudness": 0.247,
+          "pitch": -0.035,
+          "tremor": 0.0,
+          "rate": 0.003,
+          "confidence": 1.0
+        },
+        {
+          "text": "tudo",
+          "start": 0.801,
+          "end": 1.178,
+          "loudness": 0.287,
+          "pitch": -0.054,
+          "tremor": 0.0,
+          "rate": 0.067,
+          "confidence": 1.0
+        },
+        {
+          "text": "bem?",
+          "start": 1.178,
+          "end": 1.554,
+          "loudness": 0.228,
+          "pitch": -0.057,
+          "tremor": 0.0,
+          "rate": 0.07,
+          "confidence": 1.0
+        },
+        {
+          "text": "Que",
+          "start": 1.554,
+          "end": 1.855,
+          "loudness": 0.043,
+          "pitch": 0.631,
+          "tremor": 0.0,
+          "rate": 0.003,
+          "confidence": 1.0
+        },
+        {
+          "text": "bom",
+          "start": 1.855,
+          "end": 2.156,
+          "loudness": 0.251,
+          "pitch": -0.04,
+          "tremor": 0.0,
+          "rate": 0.003,
+          "confidence": 1.0
+        },
+        {
+          "text": "te",
+          "start": 2.156,
+          "end": 2.382,
+          "loudness": 0.308,
+          "pitch": 0.119,
+          "tremor": 0.0,
+          "rate": -0.11,
+          "confidence": 1.0
+        },
+        {
+          "text": "ver",
+          "start": 2.382,
+          "end": 2.683,
+          "loudness": 0.259,
+          "pitch": -0.022,
+          "tremor": 0.0,
+          "rate": 0.003,
+          "confidence": 1.0
+        },
+        {
+          "text": "por",
+          "start": 2.683,
+          "end": 2.984,
+          "loudness": 0.261,
+          "pitch": 0.13,
+          "tremor": 0.0,
+          "rate": 0.003,
+          "confidence": 1.0
+        },
+        {
+          "text": "aqui.",
+          "start": 2.984,
+          "end": 3.436,
+          "loudness": 0.333,
+          "pitch": -0.199,
+          "tremor": 0.0,
+          "rate": 0.113,
+          "confidence": 1.0
+        }
+      ],
+      "speaker": null,
+      "emotion": "neutral",
+      "arousal": 0.546,
+      "valence": 0.0,
+      "emotion_confidence": 0.5,
+      "text": "Oi, tudo bem? Que bom te ver por aqui."
+    },
+    {
+      "id": 2,
+      "start": 3.886,
+      "end": 6.4,
+      "words": [
+        {
+          "text": "Sai",
+          "start": 3.886,
+          "end": 4.221,
+          "loudness": 0.975,
+          "pitch": 0.108,
+          "tremor": 0.0,
+          "rate": -0.099,
+          "confidence": 1.0
+        },
+        {
+          "text": "daqui",
+          "start": 4.221,
+          "end": 4.724,
+          "loudness": 0.987,
+          "pitch": 0.09,
+          "tremor": 0.019,
+          "rate": 0.0,
+          "confidence": 1.0
+        },
+        {
+          "text": "agora!",
+          "start": 4.724,
+          "end": 5.311,
+          "loudness": 0.968,
+          "pitch": -0.286,
+          "tremor": 0.019,
+          "rate": 0.028,
+          "confidence": 1.0
+        },
+        {
+          "text": "Eu",
+          "start": 5.311,
+          "end": 5.562,
+          "loudness": 0.991,
+          "pitch": -0.068,
+          "tremor": 0.004,
+          "rate": -0.198,
+          "confidence": 1.0
+        },
+        {
+          "text": "já",
+          "start": 5.562,
+          "end": 5.813,
+          "loudness": 1.0,
+          "pitch": 0.115,
+          "tremor": 0.0,
+          "rate": -0.198,
+          "confidence": 1.0
+        },
+        {
+          "text": "falei!",
+          "start": 5.813,
+          "end": 6.4,
+          "loudness": 1.0,
+          "pitch": -0.243,
+          "tremor": 0.0,
+          "rate": 0.028,
+          "confidence": 1.0
+        }
+      ],
+      "speaker": null,
+      "emotion": "shouting",
+      "arousal": 0.8,
+      "valence": 0.0,
+      "emotion_confidence": 0.994,
+      "text": "Sai daqui agora! Eu já falei!"
+    },
+    {
+      "id": 3,
+      "start": 6.85,
+      "end": 9.472,
+      "words": [
+        {
+          "text": "não...",
+          "start": 6.85,
+          "end": 7.442,
+          "loudness": -0.504,
+          "pitch": 0.081,
+          "tremor": 0.0,
+          "rate": 0.02,
+          "confidence": 1.0
+        },
+        {
+          "text": "por",
+          "start": 7.442,
+          "end": 7.78,
+          "loudness": -0.584,
+          "pitch": 0.08,
+          "tremor": 0.0,
+          "rate": -0.107,
+          "confidence": 1.0
+        },
+        {
+          "text": "favor,",
+          "start": 7.78,
+          "end": 8.372,
+          "loudness": -0.541,
+          "pitch": 0.024,
+          "tremor": 0.0,
+          "rate": 0.02,
+          "confidence": 1.0
+        },
+        {
+          "text": "não",
+          "start": 8.372,
+          "end": 8.711,
+          "loudness": -0.563,
+          "pitch": 0.034,
+          "tremor": 0.0,
+          "rate": -0.11,
+          "confidence": 1.0
+        },
+        {
+          "text": "faz",
+          "start": 8.711,
+          "end": 9.049,
+          "loudness": -0.562,
+          "pitch": -0.119,
+          "tremor": 0.0,
+          "rate": -0.107,
+          "confidence": 1.0
+        },
+        {
+          "text": "isso",
+          "start": 9.049,
+          "end": 9.472,
+          "loudness": -0.699,
+          "pitch": -0.432,
+          "tremor": 0.0,
+          "rate": -0.049,
+          "confidence": 1.0
+        }
+      ],
+      "speaker": null,
+      "emotion": "whispering",
+      "arousal": 0.244,
+      "valence": 0.0,
+      "emotion_confidence": 0.787,
+      "text": "não... por favor, não faz isso"
+    },
+    {
+      "id": 4,
+      "start": 9.922,
+      "end": 12.242,
+      "words": [
+        {
+          "text": "eu...",
+          "start": 9.922,
+          "end": 10.386,
+          "loudness": 0.409,
+          "pitch": 0.014,
+          "tremor": 0.0,
+          "rate": 0.084,
+          "confidence": 1.0
+        },
+        {
+          "text": "eu",
+          "start": 10.386,
+          "end": 10.618,
+          "loudness": 0.474,
+          "pitch": 0.133,
+          "tremor": 0.0,
+          "rate": -0.133,
+          "confidence": 1.0
+        },
+        {
+          "text": "estou",
+          "start": 10.618,
+          "end": 11.082,
+          "loudness": 0.464,
+          "pitch": 0.061,
+          "tremor": 0.0,
+          "rate": 0.084,
+          "confidence": 1.0
+        },
+        {
+          "text": "com",
+          "start": 11.082,
+          "end": 11.391,
+          "loudness": 0.578,
+          "pitch": 0.039,
+          "tremor": 0.0,
+          "rate": -0.023,
+          "confidence": 1.0
+        },
+        {
+          "text": "muito",
+          "start": 11.391,
+          "end": 11.855,
+          "loudness": 0.515,
+          "pitch": 0.007,
+          "tremor": 0.0,
+          "rate": 0.084,
+          "confidence": 1.0
+        },
+        {
+          "text": "medo",
+          "start": 11.855,
+          "end": 12.242,
+          "loudness": 0.132,
+          "pitch": -0.461,
+          "tremor": 0.001,
+          "rate": 0.04,
+          "confidence": 1.0
+        }
+      ],
+      "speaker": null,
+      "emotion": "shouting",
+      "arousal": 0.8,
+      "valence": 0.0,
+      "emotion_confidence": 0.722,
+      "text": "eu... eu estou com muito medo"
+    },
+    {
+      "id": 5,
+      "start": 13.592,
+      "end": 16.518,
+      "words": [
+        {
+          "text": "Ufa.",
+          "start": 13.592,
+          "end": 14.049,
+          "loudness": 0.261,
+          "pitch": -0.194,
+          "tremor": 0.0,
+          "rate": -0.119,
+          "confidence": 1.0
+        },
+        {
+          "text": "Passou.",
+          "start": 14.049,
+          "end": 14.781,
+          "loudness": 0.106,
+          "pitch": -0.151,
+          "tremor": 0.0,
+          "rate": -0.038,
+          "confidence": 1.0
+        },
+        {
+          "text": "Tá",
+          "start": 14.781,
+          "end": 15.055,
+          "loudness": -0.085,
+          "pitch": -0.501,
+          "tremor": 0.0,
+          "rate": -0.266,
+          "confidence": 1.0
+        },
+        {
+          "text": "tudo",
+          "start": 15.055,
+          "end": 15.512,
+          "loudness": 0.199,
+          "pitch": 0.075,
+          "tremor": 0.0,
+          "rate": -0.119,
+          "confidence": 1.0
+        },
+        {
+          "text": "bem",
+          "start": 15.512,
+          "end": 15.878,
+          "loudness": 0.265,
+          "pitch": 0.032,
+          "tremor": 0.0,
+          "rate": -0.175,
+          "confidence": 1.0
+        },
+        {
+          "text": "agora.",
+          "start": 15.878,
+          "end": 16.518,
+          "loudness": 0.075,
+          "pitch": -0.263,
+          "tremor": 0.0,
+          "rate": -0.057,
+          "confidence": 1.0
+        }
+      ],
+      "speaker": null,
+      "emotion": "neutral",
+      "arousal": 0.486,
+      "valence": 0.0,
+      "emotion_confidence": 0.5,
+      "text": "Ufa. Passou. Tá tudo bem agora."
+    }
+  ],
+  "events": [
+    {
+      "start": 12.69,
+      "end": 13.49,
+      "label": "sound",
+      "description": "som",
+      "confidence": 0.4,
+      "intensity": 1.0
+    }
+  ],
+  "generator": {
+    "name": "vozual",
+    "version": "0.1.0",
+    "transcription": "srt",
+    "emotion": "heuristic",
+    "events": "energy",
+    "elapsed_s": 2.72
+  },
+  "version": "0.1"
+}
