@@ -49,7 +49,14 @@ Princípio central: toda medida prosódica é **relativa ao falante**. `loudness
 - `arousal` (0..1): nível de ativação. `valence` (-1..1): negativo/positivo. O backend heurístico não estima valência (deixa 0).
 - `text` é redundante (junção de `words[].text`) e existe só para leitura humana.
 
-## `context` (opcional)\n\nObjeto opcional por cue para registrar evidências semânticas/multimodais, por\nexemplo `semantic_label`, `semantic_confidence`, `semantic_evidence` e\n`sarcasm_candidate`. Hipóteses não são fatos emocionais. Leitores devem ignorar\nchaves desconhecidas.\n\n## `events[]`
+## `context` (opcional)
+
+Objeto opcional por cue para registrar evidências semânticas/multimodais, por
+exemplo `semantic_label`, `semantic_confidence`, `semantic_evidence` e
+`sarcasm_candidate`. Hipóteses não são fatos emocionais. Leitores devem ignorar
+chaves desconhecidas.
+
+## `events[]`
 
 Sons não verbais. `label` é um identificador estável (ver `vozual/events.py`, tabela `AUDIOSET_PT`), `description` é o que aparece na tela. `intensity` controla o tamanho do aviso.
 
