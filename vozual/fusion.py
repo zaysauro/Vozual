@@ -22,7 +22,9 @@ def fuse_emotion(cue: Cue, acoustic: EmotionResult, language: str | None = None)
     if semantic.label == "neutral" or semantic.confidence < 0.35:
         return acoustic
     valence = 0.65 * acoustic.valence + 0.35 * semantic.valence
-    if acoustic.label == "neutral" and semantic.confidence >= 0.4:
+    # A pista lexical pode complementar acústica neutra mesmo com confiança
+    # conservadora (0.37 para uma única palavra); não deve dominar a acústica.
+    if acoustic.label == "neutral" and semantic.confidence >= 0.35:
         return EmotionResult(semantic.label, acoustic.arousal, valence, min(0.6, semantic.confidence))
     if acoustic.label == semantic.label:
         return EmotionResult(acoustic.label, acoustic.arousal, valence,
