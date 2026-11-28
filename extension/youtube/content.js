@@ -189,14 +189,14 @@
 
   function normalizeWord(value) {
     return String(value || "").toLocaleLowerCase()
-      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^\\p{L}\\p{N}]/gu, "");
   }
 
   function isShoutedToken(token, event) {
     const target = normalizeWord(token);
     const transcriptWords = String((event && event.transcript) || "")
-      .split(/\\s+/).map(normalizeWord).filter(Boolean);
+      .split(/\s+/).map(normalizeWord).filter(Boolean);
     return Boolean(target && transcriptWords.includes(target));
   }
 
@@ -209,10 +209,10 @@
   function renderWords(text) {
     const fragment = document.createDocumentFragment();
     const emotion = getEmotion(text);
-    const tokens = text.match(/\\s+|[^\\s]+/gu) || [];
+    const tokens = text.match(/\s+|[^\s]+/gu) || [];
 
     for (const token of tokens) {
-      if (/^\\s+$/u.test(token)) {
+      if (/^\s+$/u.test(token)) {
         fragment.appendChild(document.createTextNode(token));
         continue;
       }
