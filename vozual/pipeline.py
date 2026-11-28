@@ -1,7 +1,5 @@
 """Orquestra a análise completa: mídia -> Document (.vzl)."""
-
 from __future__ import annotations
-
 import time
 from pathlib import Path
 from typing import Optional
@@ -10,6 +8,7 @@ from . import __version__
 from .audio import load_audio, media_duration
 from .emotion import get_backend as emotion_backend
 from .events import get_backend as event_backend
+from .fusion import fuse_emotion
 from .model import Cue, Document, Speaker
 from .prosody import compute_baseline, extract_frames, smooth_words, word_prosody
 from .transcribe import load_srt, transcribe_whisper
@@ -42,14 +41,20 @@ def analyze(
 
     log("[vozual] extraindo prosódia (volume, pitch, tremor)")
     frames = extract_frames(y, sr)
-
     speakers = _assign_prosody(cues, frames)
 
-    log(f"[vozual] emoção: {emotion}")
-    emo = emotion_backend(emotion)
+    hybrid = emotion == "hybrid"
+    acoustic_name = "heuristic" if hybrid else emotion
+    log(f"[vozual] emoção: {emotion}" + (" (fusão acústica + texto)" if hybrid else ""))
+    emo = emotion_backend(acoustic_name)
     for cue in cues:
         r = emo.predict(cue, y, sr)
-        cue.emotion, cue.arousal, cue.valence, cue.emotion_confidence = r.label, round(r.arousal, 3), round(r.valence, 3), round(r.confidence, 3)
+        if hybrid:
+            r = fuse_emotion(cue, r, detected or language)
+        cue.emotion = r.label
+        cue.arousal = round(r.arousal, 3)
+        cue.valence = round(r.valence, 3)
+        cue.emotion_confidence = round(r.confidence, 3)
 
     log(f"[vozual] eventos sonoros: {events}")
     evs = event_backend(events).detect(y, sr, frames, cues)
@@ -64,14 +69,12 @@ def analyze(
 
     doc = Document(
         media={"path": media.name, "duration": round(duration, 3), "sample_rate": sr},
-        language=detected,
-        speakers=speakers,
-        cues=cues,
-        events=evs,
+        language=detected, speakers=speakers, cues=cues, events=evs,
         generator={
             "name": "vozual", "version": __version__,
             "transcription": "srt" if srt else f"faster-whisper:{whisper_model}",
-            "emotion": emo.name, "events": events, "elapsed_s": round(time.time() - t0, 2),
+            "emotion": emo.name if not hybrid else "hybrid(heuristic+lexicon)",
+            "events": events, "elapsed_s": round(time.time() - t0, 2),
         },
     )
     log(f"[vozual] pronto em {time.time() - t0:.1f}s")
@@ -82,7 +85,6 @@ def _assign_prosody(cues: list[Cue], frames) -> list[Speaker]:
     by_speaker: dict[str, list[Cue]] = {}
     for c in cues:
         by_speaker.setdefault(c.speaker or "S1", []).append(c)
-
     speakers: list[Speaker] = []
     for sid, scues in by_speaker.items():
         spans = [(c.start, c.end) for c in scues]
