@@ -26,6 +26,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--events", default="energy", choices=["none", "energy", "panns"])
     a.add_argument("--diarization", default="none", choices=["none", "pyannote"],
                    help="identifica falantes (opcional; requer HF_TOKEN e vozual[diarization])")
+    a.add_argument("--align", default="none", choices=["none", "whisperx"],
+                   help="alinha palavras de um SRT ao áudio (opcional; requer vozual[alignment] e --language)")
     a.add_argument("--no-smooth", action="store_true", help="não suavizar entre palavras vizinhas")
     a.add_argument("-o", "--out", help="pasta de saída (padrão: ao lado da mídia)")
     a.add_argument("--intensity", type=float, default=1.0, help="intensidade visual do .ass (padrão 1.0)")
@@ -58,7 +60,7 @@ def _analyze(args) -> int:
     out_dir = Path(args.out) if args.out else media.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = media.stem
-    doc = analyze(media, srt=args.srt, whisper_model=args.model, language=args.language, emotion=args.emotion, events=args.events, diarization=args.diarization, smooth=not args.no_smooth)
+    doc = analyze(media, srt=args.srt, whisper_model=args.model, language=args.language, emotion=args.emotion, events=args.events, diarization=args.diarization, alignment=args.align, smooth=not args.no_smooth)
     vzl = doc.save(out_dir / f"{stem}.vzl.json")
     (out_dir / f"{stem}.srt").write_text(to_srt(doc), encoding="utf-8")
     (out_dir / f"{stem}.ass").write_text(to_ass(doc, intensity=args.intensity), encoding="utf-8")
