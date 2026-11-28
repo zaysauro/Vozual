@@ -16,6 +16,10 @@ def test_portuguese_semantic_hints_are_low_confidence():
     assert "feliz" in result.evidence
 
 
+def test_default_language_uses_portuguese_lexicon():
+    assert analyze_text("estou feliz").label == "happy"
+
+
 def test_english_semantic_hints():
     assert analyze_text("I am afraid", "en").label == "fearful"
 
