@@ -2,13 +2,8 @@
 
 Um documento .vzl é a fonte da verdade do projeto: dele saem o .srt plano,
 o .ass para queimar no vídeo e o que o player web renderiza.
-
-Todas as medidas prosódicas são RELATIVAS ao falante (baseline), nunca
-absolutas, para que uma voz naturalmente alta não apareça gritando sempre.
 """
-
 from __future__ import annotations
-
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -19,15 +14,13 @@ VZL_VERSION = "0.1"
 
 @dataclass
 class Word:
-    """Uma palavra falada e suas características prosódicas relativas."""
-
     text: str
     start: float
     end: float
-    loudness: float = 0.0  # -1 (sussurro) .. 0 (normal) .. 1 (grito)
-    pitch: float = 0.0  # -1 (uma oitava abaixo) .. 0 .. 1 (uma oitava acima)
-    tremor: float = 0.0  # 0 (voz firme) .. 1 (voz muito trêmula)
-    rate: float = 0.0  # -1 (arrastado) .. 0 .. 1 (acelerado)
+    loudness: float = 0.0
+    pitch: float = 0.0
+    tremor: float = 0.0
+    rate: float = 0.0
     confidence: float = 1.0
 
     @property
@@ -37,17 +30,17 @@ class Word:
 
 @dataclass
 class Cue:
-    """Um bloco de legenda (equivalente a uma entrada do .srt)."""
-
     id: int
     start: float
     end: float
     words: list[Word] = field(default_factory=list)
     speaker: Optional[str] = None
     emotion: str = "neutral"
-    arousal: float = 0.0  # 0 (calmo) .. 1 (muito ativado)
-    valence: float = 0.0  # -1 (negativo) .. 0 .. 1 (positivo)
+    arousal: float = 0.0
+    valence: float = 0.0
     emotion_confidence: float = 0.0
+    # Evidências semânticas e multimodais opcionais; preserva compatibilidade.
+    context: dict[str, Any] = field(default_factory=dict)
 
     @property
     def text(self) -> str:
@@ -60,14 +53,12 @@ class Cue:
 
 @dataclass
 class SoundEvent:
-    """Som ambiental ou efeito sonoro não verbal."""
-
     start: float
     end: float
-    label: str  # identificador estável, ex.: "door_slam", "applause", "music"
-    description: str  # texto exibido, ex.: "porta batendo"
+    label: str
+    description: str
     confidence: float = 0.0
-    intensity: float = 0.5  # 0..1, relativo ao programa
+    intensity: float = 0.5
 
 
 @dataclass
@@ -75,8 +66,6 @@ class Speaker:
     id: str
     name: Optional[str] = None
     baseline: dict[str, float] = field(default_factory=dict)
-    # baseline guarda, por exemplo: loudness_db_median, loudness_db_p95,
-    # loudness_db_p10, pitch_hz_median, chars_per_second_median
 
 
 @dataclass
@@ -89,11 +78,10 @@ class Document:
     generator: dict[str, Any] = field(default_factory=dict)
     version: str = VZL_VERSION
 
-    # ------------------------------------------------------------------ io
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         for cue, raw in zip(self.cues, d["cues"]):
-            raw["text"] = cue.text  # redundante, mas facilita leitura humana
+            raw["text"] = cue.text
         return d
 
     def to_json(self, indent: int = 2) -> str:
@@ -128,6 +116,5 @@ class Document:
 
 
 def _pick(raw: dict[str, Any], cls: type) -> dict[str, Any]:
-    """Mantém só as chaves que a dataclass aceita (ignora campos extras)."""
-    allowed = set(cls.__dataclass_fields__)  # type: ignore[attr-defined]
+    allowed = set(cls.__dataclass_fields__)
     return {k: v for k, v in raw.items() if k in allowed}
