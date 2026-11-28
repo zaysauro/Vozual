@@ -30,6 +30,25 @@
     overlayHost.id = "vozual-live-host";
     overlayHost.setAttribute("aria-label", "Legendas Vozual Live");
     const shadow = overlayHost.attachShadow({ mode: "open" });
+    const style = document.createElement("style");
+    style.textContent = `
+      .vozual-caption {
+        display: inline-flex; flex-direction: column; align-items: center;
+        gap: 5px; max-width: 92%; padding: 0; color: #fff;
+        text-shadow: 0 2px 4px #000, 1px 1px 2px #000, -1px -1px 2px #000;
+        font: 700 clamp(18px, 2.2vw, 30px)/1.35 Arial, Helvetica, sans-serif;
+        white-space: pre-wrap; overflow-wrap: anywhere; text-align: center;
+      }
+      .vozual-caption-text {
+        padding: 2px 8px; background: rgb(0 0 0 / 66%); border-radius: 4px;
+      }
+      .vozual-caption-hint {
+        padding: 2px 7px; border: 1px solid rgb(255 220 120 / 75%);
+        border-radius: 999px; background: rgb(24 20 12 / 88%);
+        color: #ffdf8a; font: 700 11px/1.5 Arial, Helvetica, sans-serif;
+        letter-spacing: .07em;
+      }`;
+    shadow.appendChild(style);
     overlay = document.createElement("div");
     overlay.className = "vozual-caption";
     overlay.setAttribute("role", "status");
