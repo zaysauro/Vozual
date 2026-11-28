@@ -190,7 +190,7 @@
   function normalizeWord(value) {
     return String(value || "").toLocaleLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^\\p{L}\\p{N}]/gu, "");
+      .replace(/[^\p{L}\p{N}]/gu, "");
   }
 
   function isShoutedToken(token, event) {
