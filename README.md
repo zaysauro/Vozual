@@ -41,6 +41,11 @@ vozual analyze video.mp4 --language pt
 # Com um .srt que você já tem
 vozual analyze video.mp4 --srt video.srt
 
+# Diarização opcional de falantes (requer acesso ao modelo Hugging Face)
+pip install -e ".[diarization]"
+export HF_TOKEN="seu_token_hugging_face"
+vozual analyze video.mp4 --language pt --diarization pyannote
+
 # Abre o player web local com legendas vivas
 vozual play video.vzl.json --media video.mp4
 
@@ -48,7 +53,7 @@ vozual play video.vzl.json --media video.mp4
 vozual export video.vzl.json --format ass -o video.ass
 ```
 
-Saídas de `analyze`: `nome.vzl.json`, `nome.srt`, `nome.ass`.
+Saídas de `analyze`: `nome.vzl.json`, `nome.srt` e `nome.ass`.
 
 ### Demo sem vídeo
 
