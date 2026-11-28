@@ -47,7 +47,7 @@ def analyze_text(text: str, language: str | None = None) -> SemanticResult:
     """Classifica pistas lexicais; retorna neutral quando a evidência é fraca."""
     normalized = (text or "").casefold()
     lang = (language or "").split("-")[0].lower()
-    lexicon = LEXICONS.get(lang, LEXICONS["pt"] if lang.startswith("pt") else LEXICONS["en"])
+    lexicon = LEXICONS.get(lang, LEXICONS["pt"] if not lang or lang.startswith("pt") else {})
     tokens = TOKEN_RE.findall(normalized)
     scores: dict[str, float] = {}
     evidence: list[str] = []
