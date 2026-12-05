@@ -1,58 +1,75 @@
-# Vozual
+<div align="center">
 
-**Legendas vivas.** Transcrição, prosódia e emoção da voz traduzidas em tipografia animada, para que pessoas surdas recebam não só *o que* foi dito, mas *como* foi dito.
+# 🗣️ Vozual
 
-Legendas que crescem quando alguém grita, encolhem quando alguém sussurra, tremem com a voz trêmula, mudam de cor com a emoção e avisam quando uma porta bate ao fundo.
+### Living captions: subtitles that show *how* something was said, not just *what*.
 
-> Status: MVP (v0.1). Volume, pitch, tremor, grito/sussurro e sons fora da fala funcionam. Emoção semântica (raiva, alegria...) e classificação de sons são plugáveis e opcionais. Veja "Limitações".
+Vozual turns transcription, prosody and vocal emotion into **animated typography**, so Deaf and hard-of-hearing viewers get the shout, the whisper, the trembling voice and the door slamming in the background.
 
-## Como funciona
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![Whisper](https://img.shields.io/badge/faster--whisper-optional-412991?style=for-the-badge)](https://github.com/SYSTRAN/faster-whisper)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+[![Status](https://img.shields.io/badge/status-MVP_v0.1-F59E0B?style=for-the-badge)](#-known-limitations-v01)
+
+</div>
+
+---
+
+## The idea
+
+Regular subtitles flatten speech. *"Get out."* reads the same whether it was whispered or screamed.
+
+Vozual's captions **grow when someone yells, shrink when someone whispers, shake with a trembling voice, change color with emotion, and flag non-speech sounds** like a door banging off-screen.
+
+> **Status: MVP (v0.1).** Loudness, pitch, tremor, shout/whisper detection and non-speech sounds work today. Semantic emotion (anger, joy…) and sound classification are pluggable and optional.
+
+## ⚙️ How it works
 
 ```
-mídia ──► áudio 16 kHz ──► transcrição (Whisper ou .srt) ──► prosódia por palavra ──► emoção ──► sons ──► .vzl.json
-                                                                                                           ├──► .srt (plano)
-                                                                                                           ├──► .ass (animado, p/ queimar no vídeo)
-                                                                                                           └──► player web (legenda viva)
+media ──► 16 kHz audio ──► transcription (Whisper or .srt) ──► per-word prosody ──► emotion ──► sounds ──► .vzl.json
+                                                                                                         ├──► .srt (plain)
+                                                                                                         ├──► .ass (animated, burn into video)
+                                                                                                         └──► web player (living captions)
 ```
 
-1. **Transcrição** com tempo por palavra: [faster-whisper](https://github.com/SYSTRAN/faster-whisper), ou um `.srt` já existente.
-2. **Prosódia** (`vozual/prosody.py`): volume, pitch e tremor a cada 10 ms, agregados por palavra e **normalizados pelo baseline do falante**.
-3. **Emoção** (`vozual/emotion.py`): heurística acústica (grito, sussurro, voz trêmula, arousal) ou emotion2vec+ (opcional).
-4. **Sons** (`vozual/events.py`): detector de energia fora da fala, ou PANNs/AudioSet (opcional).
-5. **Formato `.vzl`** ([docs/FORMAT.md](docs/FORMAT.md)): a fonte da verdade, da qual saem `.srt`, `.ass` e o player.
-6. **Mapeamento visual** ([docs/MAPPING.md](docs/MAPPING.md)): regras iguais em Python (`.ass`) e JavaScript (player).
+1. **Transcription** with word-level timing via [faster-whisper](https://github.com/SYSTRAN/faster-whisper), or from an existing `.srt`.
+2. **Prosody** (`vozual/prosody.py`): loudness, pitch and tremor every 10 ms, aggregated per word and **normalized to each speaker's baseline**.
+3. **Emotion** (`vozual/emotion.py`): acoustic heuristics (shout, whisper, shaky voice, arousal) or emotion2vec+ (optional).
+4. **Sounds** (`vozual/events.py`): off-speech energy detector, or PANNs/AudioSet (optional).
+5. **The `.vzl` format** ([docs/FORMAT.md](docs/FORMAT.md)) is the source of truth. `.srt`, `.ass` and the player are all generated from it.
+6. **Visual mapping** ([docs/MAPPING.md](docs/MAPPING.md)): the same rules implemented in Python (`.ass`) and JavaScript (player).
 
-## Instalação
+## 🚀 Quick start
 
 ```bash
 git clone https://github.com/zaysauro/Vozual && cd Vozual
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"            # núcleo (numpy, librosa, scipy)
-pip install -e ".[whisper]"        # opcional: transcrição automática
-brew install ffmpeg                # para ler mp4/mkv/mp3
+pip install -e ".[dev]"            # core (numpy, librosa, scipy)
+pip install -e ".[whisper]"        # optional: automatic transcription
+brew install ffmpeg                # to read mp4/mkv/mp3
 ```
 
-## Uso
+### Usage
 
 ```bash
-# Com transcrição automática (Whisper)
+# Automatic transcription (Whisper)
 vozual analyze video.mp4 --language pt
 
-# Com um .srt que você já tem
+# Use a .srt you already have
 vozual analyze video.mp4 --srt video.srt
 
-# Abre o player web local com legendas vivas
+# Open the local web player with living captions
 vozual play video.vzl.json --media video.mp4
 
-# Converte o .vzl para outro formato
+# Convert .vzl to another format
 vozual export video.vzl.json --format ass -o video.ass
 ```
 
-Saídas de `analyze`: `nome.vzl.json`, `nome.srt`, `nome.ass`.
+`analyze` writes `name.vzl.json`, `name.srt` and `name.ass`.
 
-### Demo sem vídeo
+### 🎬 Try it without a video
 
-No macOS, gera uma cena sintética com a voz do sistema (fala normal, grito, sussurro, voz trêmula, porta batendo):
+On macOS, generate a synthetic scene with the system voice (normal speech, shout, whisper, shaky voice, door slam):
 
 ```bash
 python examples/make_demo.py
@@ -60,34 +77,44 @@ vozual analyze examples/demo.wav --srt examples/demo.transcript.srt
 vozual play examples/demo.vzl.json
 ```
 
-No player: tecla **P** alterna o modo plano para comparar; o controle **Intensidade** vai de 0 a 2; cada dimensão (tamanho, tremor, cor, espaçamento, sons) pode ser desligada.
+In the player: press **P** to toggle plain mode and compare; the **Intensity** slider goes from 0 to 2; every dimension (size, tremor, color, spacing, sounds) can be switched off.
 
-## Princípios de design
+## 🎨 Design principles
 
-- **Relativo ao falante.** Nada é absoluto; `loudness = 1` significa "o mais alto que *essa pessoa* fala".
-- **O bloco inteiro aparece de uma vez**, já estilizado. Revelar palavra por palavra prejudica a leitura.
-- **Poucas dimensões ao mesmo tempo**, suavizadas, e tudo ajustável pelo usuário. Pesquisas com pessoas surdas sobre legendas emotivas mostram boa recepção e também fadiga quando o efeito é exagerado. Co-design com usuários surdos é parte do roadmap, não um extra.
+- **Relative to the speaker.** Nothing is absolute: `loudness = 1` means "the loudest *this person* speaks".
+- **The whole block appears at once**, already styled. Word-by-word reveal hurts readability.
+- **Few dimensions at a time**, smoothed, and everything user-adjustable. Research on emotive captions with Deaf viewers shows good reception, but also fatigue when effects are overdone. Co-design with Deaf users is part of the roadmap, not an extra.
 
-## Limitações conhecidas (v0.1)
+## ⚠️ Known limitations (v0.1)
 
-- **Tremor** é detectado por periodicidade (3 a 12 Hz) em trechos sonoros contínuos de pelo menos 0,4 s. Foi calibrado para não disparar em fala normal; o preço é perder tremores leves ou em fala muito picotada. A frase trêmula da demo sintética, por exemplo, ainda não dispara com a voz do macOS.
-- O backend heurístico de emoção não estima valência (positivo/negativo); para isso use `--emotion emotion2vec`.
-- O detector `energy` sabe que *existe* um som, não *qual*; para rótulos use `--events panns`.
-- Com `--srt`, o tempo de cada palavra é estimado proporcionalmente dentro do bloco. Para tempo real por palavra, use o Whisper.
-- Ainda não há modo em tempo real (streaming).
+- **Tremor** is detected by periodicity (3–12 Hz) over continuous voiced stretches of at least 0.4 s. It's tuned not to fire on normal speech, at the cost of missing mild tremor or very choppy speech.
+- The heuristic emotion backend doesn't estimate valence (positive/negative). Use `--emotion emotion2vec` for that.
+- The `energy` detector knows a sound *exists*, not *what* it is. Use `--events panns` for labels.
+- With `--srt`, word timing is estimated proportionally inside each block. Use Whisper for real word timing.
+- No real-time (streaming) mode yet.
 
-## Roadmap
+## 🗺️ Roadmap
 
-1. Tempo real por palavra também a partir de `.srt` (alinhamento forçado com o áudio).
-2. Diarização de falantes.
-3. Camada de imagem: expressão facial e cortes de cena para desambiguar emoção.
-4. Estudo com usuários surdos para calibrar os mapeamentos e as cores.
-5. Modo streaming (< 500 ms de latência).
+- [ ] Real word timing from `.srt` too (forced alignment with the audio)
+- [ ] Speaker diarization
+- [ ] Vision layer: facial expression and scene cuts to disambiguate emotion
+- [ ] Study with Deaf users to calibrate mappings and colors
+- [ ] Streaming mode (< 500 ms latency)
 
-## Desenvolvimento
+## 🧪 Development
 
 ```bash
 pytest -q
 ```
 
-Licença MIT.
+## 🤝 Contributing
+
+Accessibility researchers, Deaf and hard-of-hearing users, audio/ML folks and typographers are all very welcome. [Open an issue](https://github.com/zaysauro/Vozual/issues) with feedback, ideas or a sample that breaks the pipeline.
+
+<div align="center">
+
+**If you believe captions can carry more than words, give Vozual a ⭐ and share it.**
+
+MIT License
+
+</div>
